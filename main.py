@@ -150,7 +150,11 @@ class Bot:
             low30 = min(self.closes[-BREAKOUT_BARS:]) if n >= BREAKOUT_BARS else None
 
             if self.probe_until >= 0:
-                if (change_bps <= -PROBE_STOP_BPS or change_bps >= PROBE_TAKE_BPS
+                if state.seq >= self.probe_until and trend_up:
+                    # The probe found a trend: it becomes a core position
+                    # and the ordinary exits below govern it from here.
+                    self.probe_until = -1
+                elif (change_bps <= -PROBE_STOP_BPS or change_bps >= PROBE_TAKE_BPS
                         or (state.seq >= self.probe_until and not trend_up)):
                     self.probe_until = -1
                     return self._sell(held.qty)
